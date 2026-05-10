@@ -1,0 +1,137 @@
+@{
+    ViewData["Title"] = "Apply for Scholarship";
+}
+
+<div class="scholarship-card">
+    <div class="card-header-custom">
+        <h3><i class="fas fa-graduation-cap"></i> Apply for Scholarship</h3>
+        <p>Fill out the form below to apply for a scholarship</p>
+    </div>
+
+    <form method="post" class="scholarship-form">
+        <div class="form-group">
+            <label for="scholarshipType"><i class="fas fa-award"></i> Scholarship Type</label>
+            <select name="scholarshipType" id="scholarshipType" class="form-control" required>
+                <option value="">Select Scholarship Type</option>
+                <option value="Working Scholar Program">Working Scholar Program - Free tuition + ₱5,000 monthly allowance</option>
+                <option value="Academic Excellence Scholarship">Academic Excellence Scholarship - 50% tuition discount</option>
+                <option value="Athletic Scholarship">Athletic Scholarship - Free tuition + sports allowance</option>
+                <option value="Financial Assistance Grant">Financial Assistance Grant - Full tuition coverage</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="gwa"><i class="fas fa-chart-line"></i> General Weighted Average (GWA)</label>
+            <input type="number" name="gwa" id="gwa" class="form-control" step="0.01" min="60" max="100" required>
+            <small class="text-muted">Minimum GWA requirement varies by scholarship</small>
+        </div>
+
+        <div class="form-group">
+            <label for="familyIncome"><i class="fas fa-money-bill-wave"></i> Annual Family Income (₱)</label>
+            <input type="number" name="familyIncome" id="familyIncome" class="form-control" step="0.01" min="0" required>
+        </div>
+
+        <div class="form-group">
+            <label for="reason"><i class="fas fa-comment"></i> Reason for Application</label>
+            <textarea name="reason" id="reason" class="form-control" rows="4" placeholder="Explain why you deserve this scholarship..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn-submit">
+            <i class="fas fa-paper-plane"></i> Submit Application
+        </button>
+    </form>
+</div>
+
+<div class="info-box">
+    <h5><i class="fas fa-info-circle"></i> Scholarship Requirements</h5>
+    <ul>
+        <li><strong>Working Scholar Program:</strong> GWA 85%+, Family Income ₱150,000 or less</li>
+        <li><strong>Academic Excellence Scholarship:</strong> GWA 92%+, Family Income ₱300,000 or less</li>
+        <li><strong>Athletic Scholarship:</strong> GWA 85%+, Sports achievement required</li>
+        <li><strong>Financial Assistance Grant:</strong> GWA 85%+, Family Income ₱100,000 or less</li>
+    </ul>
+</div>
+
+<style>
+    .scholarship-card {
+        background: white;
+        border-radius: 16px;
+        max-width: 600px;
+        margin: 0 auto;
+        overflow: hidden;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+    .card-header-custom {
+        background: linear-gradient(135deg, #1A2A6C, #0F1A4A);
+        padding: 25px;
+        color: white;
+        text-align: center;
+    }
+    .scholarship-form {
+        padding: 30px;
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #333;
+    }
+    .form-group label i {
+        margin-right: 8px;
+        color: #1A2A6C;
+    }
+    .form-control {
+        width: 100%;
+        padding: 10px 15px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+    .form-control:focus {
+        outline: none;
+        border-color: #1A2A6C;
+        box-shadow: 0 0 0 2px rgba(26,42,108,0.1);
+    }
+    .btn-submit {
+        width: 100%;
+        padding: 12px;
+        background: linear-gradient(135deg, #1A2A6C, #0F1A4A);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.3s;
+    }
+    .btn-submit:hover {
+        transform: translateY(-2px);
+    }
+    .info-box {
+        background: #e7f3ff;
+        border-left: 4px solid #1A2A6C;
+        padding: 20px;
+        margin-top: 20px;
+        border-radius: 8px;
+        max-width: 600px;
+        margin: 20px auto 0;
+    }
+    .info-box h5 {
+        color: #1A2A6C;
+        margin-bottom: 10px;
+    }
+    .info-box ul {
+        margin-left: 20px;
+        color: #555;
+    }
+    .info-box li {
+        margin-bottom: 5px;
+    }
+    .text-muted {
+        color: #6c757d;
+        font-size: 12px;
+    }
+</style>

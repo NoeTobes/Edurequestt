@@ -1,0 +1,39 @@
+@using EdUCRequest.Services
+@inject IAuthService AuthService
+
+@{
+    var context = Context;
+    var user = AuthService.GetCurrentUser(context);
+    var unreadCount = 0;
+    
+    if (user != null && !AuthService.IsAdmin(context))
+    {
+        try
+        {
+            // For now, just show placeholder
+            unreadCount = 0;
+        }
+        catch { }
+    }
+}
+
+@if (!AuthService.IsAdmin(context) && AuthService.IsLoggedIn(context))
+{
+    <div class="d-flex justify-content-end mb-3">
+        <div class="dropdown">
+            <button class="btn btn-light position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="fas fa-bell"></i>
+                @if (unreadCount > 0)
+                {
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                        @unreadCount
+                    </span>
+                }
+            </button>
+            <div class="dropdown-menu dropdown-menu-end" style="width: 350px; max-height: 400px; overflow-y: auto;">
+                <h6 class="dropdown-header">Notifications</h6>
+                <p class="text-muted text-center py-3 mb-0">No new notifications</p>
+            </div>
+        </div>
+    </div>
+}

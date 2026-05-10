@@ -1,0 +1,124 @@
+@model IEnumerable<EdUCRequest.Models.Entities.DocumentRequest>
+@{
+    ViewData["Title"] = "My Requests";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="requests-container">
+    <div class="page-header">
+        <h2><i class="fas fa-list-alt"></i> My Document Requests</h2>
+        <p>Track the status of your document requests</p>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <i class="fas fa-file-alt"></i>
+            <h4>No Requests Yet</h4>
+            <p>You haven't made any document requests.</p>
+            <a href="/Document/Request" class="btn-primary">Request Document</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Reference #</th>
+                        <th>Document Type</th>
+                        <th>Quantity</th>
+                        <th>Amount</th>
+                        <th>Payment Status</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var req in Model)
+                    {
+                        <tr>
+                            <td>@req.ReferenceNumber</td>
+                            <td>@req.DocumentType</td>
+                            <td>@req.Quantity</td>
+                            <td>₱@req.TotalAmount.ToString("N2")</td>
+                            <td>
+                                <span class="status-badge @(req.PaymentStatus == EdUCRequest.Models.Enums.PaymentStatus.Paid ? "status-paid" : "status-unpaid")">
+                                    @req.PaymentStatus
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-badge @(req.Status == EdUCRequest.Models.Enums.RequestStatus.Completed ? "status-completed" : req.Status == EdUCRequest.Models.Enums.RequestStatus.Pending ? "status-pending" : "status-processing")">
+                                    @req.Status
+                                </span>
+                            </td>
+                            <td>@req.RequestDate.ToString("MMM dd, yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<style>
+    .requests-container {
+        background: white;
+        border-radius: 16px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .page-header {
+        text-align: center;
+        margin-bottom: 25px;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 15px;
+    }
+    .page-header h2 {
+        color: #1A2A6C;
+        margin-bottom: 10px;
+    }
+    .empty-state {
+        text-align: center;
+        padding: 50px;
+    }
+    .empty-state i {
+        font-size: 4rem;
+        color: #ccc;
+        margin-bottom: 20px;
+    }
+    .btn-primary {
+        display: inline-block;
+        padding: 10px 20px;
+        background: linear-gradient(135deg, #1A2A6C, #0F1A4A);
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+    }
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .data-table th, .data-table td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+    }
+    .data-table th {
+        background: #f8f9fa;
+        font-weight: 600;
+    }
+    .status-badge {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+    }
+    .status-paid { background: #28a745; color: white; }
+    .status-unpaid { background: #dc3545; color: white; }
+    .status-pending { background: #ffc107; color: #856404; }
+    .status-completed { background: #17a2b8; color: white; }
+    .status-processing { background: #1A2A6C; color: white; }
+    .table-responsive {
+        overflow-x: auto;
+    }
+</style>

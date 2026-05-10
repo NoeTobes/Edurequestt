@@ -1,0 +1,261 @@
+@model IEnumerable<EdUCRequest.Models.Entities.ScholarshipApplication>
+@{
+    ViewData["Title"] = "My Scholarship Applications";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="applications-container">
+    <div class="page-header">
+        <h2><i class="fas fa-clipboard-list"></i> My Scholarship Applications</h2>
+        <p>Track the status of your scholarship applications</p>
+        <a href="/Scholarship/Apply" class="btn-apply-new">+ Apply New Scholarship</a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="empty-state">
+            <i class="fas fa-graduation-cap"></i>
+            <h4>No Applications Yet</h4>
+            <p>You haven't submitted any scholarship applications.</p>
+            <a href="/Scholarship/Apply" class="btn-primary">Apply for Scholarship</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Scholarship Type</th>
+                        <th>GWA</th>
+                        <th>Family Income</th>
+                        <th>Status</th>
+                        <th>Application Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var app in Model)
+                    {
+                        <tr>
+                            <td class="id-cell">@app.Id</td>
+                            <td class="scholarship-cell">@app.ScholarshipType</td>
+                            <td class="gwa-cell">@app.Gwa%</td>
+                            <td class="income-cell">₱@app.FamilyIncome.ToString("N2")</td>
+                            <td class="status-cell">
+                                @if (app.Status == EdUCRequest.Models.Enums.ScholarshipStatus.UnderReview)
+                                {
+                                    <span class="status-badge status-underreview">Under Review</span>
+                                }
+                                else if (app.Status == EdUCRequest.Models.Enums.ScholarshipStatus.Interview)
+                                {
+                                    <span class="status-badge status-interview">Interview</span>
+                                }
+                                else if (app.Status == EdUCRequest.Models.Enums.ScholarshipStatus.Approved)
+                                {
+                                    <span class="status-badge status-approved">Approved</span>
+                                }
+                                else if (app.Status == EdUCRequest.Models.Enums.ScholarshipStatus.Rejected)
+                                {
+                                    <span class="status-badge status-rejected">Rejected</span>
+                                }
+                            </td>
+                            <td class="date-cell">@app.ApplicationDate.ToString("MMM dd, yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <div class="back-link">
+        <a href="/Dashboard" class="btn-back">← Back to Dashboard</a>
+    </div>
+</div>
+
+<style>
+    .applications-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    .page-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    .page-header h2 {
+        color: #1A2A6C;
+        margin-bottom: 10px;
+    }
+    .page-header p {
+        color: #666;
+    }
+    .btn-apply-new {
+        display: inline-block;
+        margin-top: 15px;
+        padding: 8px 20px;
+        background: #28a745;
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+    }
+    .btn-apply-new:hover {
+        background: #218838;
+        color: white;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 50px;
+        background: white;
+        border-radius: 16px;
+    }
+    .empty-state i {
+        font-size: 4rem;
+        color: #ccc;
+        margin-bottom: 20px;
+    }
+    .btn-primary {
+        display: inline-block;
+        padding: 10px 20px;
+        background: #1A2A6C;
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+    }
+    
+    .table-responsive {
+        overflow-x: auto;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+    
+    .data-table th {
+        background: #1A2A6C;
+        color: white;
+        padding: 14px 12px;
+        font-weight: 600;
+        text-align: left;
+    }
+    
+    .data-table td {
+        padding: 14px 12px;
+        border-bottom: 1px solid #eee;
+        vertical-align: middle;
+    }
+    
+    .data-table tr:hover {
+        background: #f8f9fa;
+    }
+    
+    .id-cell {
+        font-weight: 600;
+        color: #1A2A6C;
+        width: 50px;
+    }
+    
+    .scholarship-cell {
+        font-weight: 500;
+    }
+    
+    .gwa-cell {
+        font-weight: 600;
+        color: #1A2A6C;
+        text-align: center;
+    }
+    
+    .income-cell {
+        font-weight: 600;
+        color: #28a745;
+        white-space: nowrap;
+    }
+    
+    .date-cell {
+        color: #666;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-align: center;
+        min-width: 100px;
+    }
+    .status-underreview {
+        background: #ffc107;
+        color: #856404;
+    }
+    .status-interview {
+        background: #17a2b8;
+        color: white;
+    }
+    .status-approved {
+        background: #28a745;
+        color: white;
+    }
+    .status-rejected {
+        background: #dc3545;
+        color: white;
+    }
+    
+    .alert-success {
+        background: #d4edda;
+        color: #155724;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+    .alert-danger {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+    
+    .back-link {
+        margin-top: 20px;
+    }
+    .btn-back {
+        display: inline-block;
+        padding: 8px 16px;
+        background: #6c757d;
+        color: white;
+        text-decoration: none;
+        border-radius: 6px;
+    }
+    .btn-back:hover {
+        background: #5a6268;
+        color: white;
+    }
+    
+    @@media (max-width: 768px) {
+        .data-table th, .data-table td {
+            padding: 10px 8px;
+            font-size: 12px;
+        }
+        .status-badge {
+            min-width: 80px;
+            font-size: 11px;
+        }
+    }
+</style>

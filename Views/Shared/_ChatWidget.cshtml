@@ -1,0 +1,12 @@
+@using EdUCRequest.Services
+@inject IAuthService AuthService
+
+@{
+    var context = Context;
+}
+
+@if (AuthService.IsLoggedIn(context) && !AuthService.IsAdmin(context))
+{
+    <!-- Chat Widget - Will be implemented later -->
+    <div id="chatWidgetPlaceholder" style="display: none;"></div>
+}

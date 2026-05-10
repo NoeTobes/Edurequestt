@@ -1,0 +1,88 @@
+@model IEnumerable<EdUCRequest.Models.Entities.Announcement>
+@{
+    ViewData["Title"] = "Announcements";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="announcements-container">
+    <div class="page-header">
+        <h2><i class="fas fa-bullhorn"></i> Announcements</h2>
+        <p>Stay updated with the latest news from the university</p>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <i class="fas fa-bullhorn"></i>
+            <h4>No Announcements</h4>
+            <p>There are no announcements at this time.</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var ann in Model)
+        {
+            <div class="announcement-card">
+                <div class="announcement-header">
+                    <h3>@ann.Title</h3>
+                    <small>
+                        <i class="fas fa-user"></i> @(ann.CreatedByUser?.FullName ?? "Admin") &nbsp;|&nbsp;
+                        <i class="fas fa-clock"></i> @ann.CreatedAt.ToString("MMM dd, yyyy hh:mm tt")
+                    </small>
+                </div>
+                <div class="announcement-content">
+                    <p>@ann.Content</p>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<style>
+    .announcements-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+    .page-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    .page-header h2 {
+        color: #1A2A6C;
+        margin-bottom: 10px;
+    }
+    .empty-state {
+        text-align: center;
+        padding: 50px;
+        background: white;
+        border-radius: 16px;
+    }
+    .empty-state i {
+        font-size: 4rem;
+        color: #ccc;
+        margin-bottom: 20px;
+    }
+    .announcement-card {
+        background: white;
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .announcement-header {
+        border-bottom: 1px solid #eee;
+        padding-bottom: 15px;
+        margin-bottom: 15px;
+    }
+    .announcement-header h3 {
+        color: #1A2A6C;
+        margin-bottom: 10px;
+    }
+    .announcement-header small {
+        color: #666;
+    }
+    .announcement-content p {
+        line-height: 1.6;
+        color: #333;
+    }
+</style>

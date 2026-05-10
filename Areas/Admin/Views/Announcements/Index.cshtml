@@ -1,0 +1,137 @@
+@model IEnumerable<EdUCRequest.Models.Entities.Announcement>
+@{
+    ViewData["Title"] = "Announcements";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container">
+    <div class="page-header">
+        <h1><i class="fas fa-bullhorn"></i> Announcements</h1>
+        <p>Post and manage system announcements</p>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <!-- Create Announcement Form - FIXED ACTION URL -->
+    <div class="form-card">
+        <h3><i class="fas fa-plus-circle"></i> Post New Announcement</h3>
+        <form method="post" action="/Admin/Announcements/Create">
+            @Html.AntiForgeryToken()
+            <div class="form-group">
+                <label for="Title">Title</label>
+                <input type="text" id="Title" name="Title" class="form-control" required />
+            </div>
+            <div class="form-group">
+                <label for="Content">Content</label>
+                <textarea id="Content" name="Content" class="form-control" rows="4" required></textarea>
+            </div>
+            <button type="submit" class="btn-create">Post Announcement</button>
+        </form>
+    </div>
+
+    <!-- Announcements List -->
+    <div class="announcements-list">
+        <h3><i class="fas fa-list"></i> All Announcements</h3>
+        @if (!Model.Any())
+        {
+            <p>No announcements yet.</p>
+        }
+        else
+        {
+            @foreach (var ann in Model)
+            {
+                <div class="announcement-card">
+                    <div class="announcement-header">
+                        <strong>@ann.Title</strong>
+                        <small>Posted by @(ann.CreatedByUser?.FullName ?? "Admin") on @ann.CreatedAt.ToString("MMM dd, yyyy hh:mm tt")</small>
+                    </div>
+                    <div class="announcement-content">@ann.Content</div>
+                    <form method="post" action="/Admin/Announcements/Delete" onsubmit="return confirm('Delete this announcement?')">
+                        <input type="hidden" name="id" value="@ann.Id" />
+                        <button type="submit" class="btn-delete">Delete</button>
+                    </form>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+<style>
+    .form-card {
+        background: white;
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 30px;
+    }
+    .form-group {
+        margin-bottom: 15px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 500;
+    }
+    .form-control {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+    }
+    .btn-create {
+        background: #28a745;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+    .announcements-list {
+        background: white;
+        border-radius: 16px;
+        padding: 25px;
+    }
+    .announcement-card {
+        border-bottom: 1px solid #eee;
+        padding: 15px 0;
+    }
+    .announcement-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .announcement-content {
+        margin-bottom: 10px;
+        color: #555;
+    }
+    .btn-delete {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 5px 15px;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+    .alert-success {
+        background: #d4edda;
+        color: #155724;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+    .alert-danger {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+</style>

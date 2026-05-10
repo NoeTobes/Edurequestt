@@ -1,0 +1,89 @@
+@model EdUCRequest.Models.Entities.OfficePulse
+@{
+    ViewData["Title"] = "Office Pulse";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container">
+    <div class="page-header">
+        <h1><i class="fas fa-broadcast-tower"></i> Office Pulse</h1>
+        <p>Update live office status shown to students</p>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    <form method="post" asp-action="Update">
+        <div class="form-card">
+            <div class="form-row">
+                <div class="form-group">
+                    <label><input type="checkbox" name="IsOnline" value="true" @(Model.IsOnline ? "checked" : "") /> Office is Online</label>
+                </div>
+                <div class="form-group">
+                    <label><input type="checkbox" name="IsOpen" value="true" @(Model.IsOpen ? "checked" : "") /> Currently Open</label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Office Hours</label>
+                <input type="text" name="OfficeHours" class="form-control" value="@Model.OfficeHours" />
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Queue Capacity</label>
+                    <input type="number" name="QueueCapacity" class="form-control" value="@Model.QueueCapacity" />
+                </div>
+                <div class="form-group">
+                    <label>Est. Waiting Minutes</label>
+                    <input type="number" name="WaitingMinutes" class="form-control" value="@Model.WaitingMinutes" />
+                </div>
+                <div class="form-group">
+                    <label>Available Slots</label>
+                    <input type="number" name="AppointmentSlots" class="form-control" value="@Model.AppointmentSlots" />
+                </div>
+            </div>
+            <button type="submit" class="btn-save">Save Changes</button>
+        </div>
+    </form>
+
+    <div class="preview-card">
+        <h3>Live Preview (What Students See)</h3>
+        <div class="preview-status">
+            <span class="badge @(Model.IsOnline ? "bg-success" : "bg-secondary")">@(Model.IsOnline ? "ONLINE" : "OFFLINE")</span>
+            <span class="badge @(Model.IsOpen ? "bg-success" : "bg-danger")">@(Model.IsOpen ? "OPEN" : "CLOSED")</span>
+        </div>
+        <p><strong>@Model.OfficeHours</strong></p>
+        <p>Queue Capacity: @Model.QueueCapacity | Est. Wait: @Model.WaitingMinutes min</p>
+    </div>
+</div>
+
+<style>
+    .form-card {
+        background: white;
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 30px;
+    }
+    .btn-save {
+        background: #1A2A6C;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+    .preview-card {
+        background: white;
+        border-radius: 16px;
+        padding: 25px;
+    }
+    .preview-status {
+        margin-bottom: 15px;
+    }
+    .badge {
+        padding: 5px 12px;
+        border-radius: 20px;
+        margin-right: 10px;
+    }
+</style>

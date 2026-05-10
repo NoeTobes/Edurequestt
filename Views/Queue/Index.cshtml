@@ -1,0 +1,410 @@
+@{
+    ViewData["Title"] = "Queue Number";
+}
+
+<div class="queue-container">
+    <div class="page-header">
+        <h2><i class="fas fa-ticket-alt"></i> Queue Number System</h2>
+        <p>Get a live queue number before going to the Registrar & Accounting office</p>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <div class="queue-stats">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-info">
+                <h3>@ViewBag.ActiveQueueCount</h3>
+                <p>People in Queue</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-clock"></i></div>
+            <div class="stat-info">
+                <h3>@ViewBag.EstimatedWaitMinutes min</h3>
+                <p>Est. Waiting Time</p>
+            </div>
+        </div>
+        @if (ViewBag.CurrentlyServingNumber != null)
+        {
+            <div class="stat-card serving">
+                <div class="stat-icon"><i class="fas fa-bullhorn"></i></div>
+                <div class="stat-info">
+                    <h3>#@ViewBag.CurrentlyServingNumber</h3>
+                    <p>Currently Serving</p>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="queue-main">
+        @if (ViewBag.ActiveTicket != null)
+        {
+            <!-- User has an active ticket -->
+            <div class="ticket-card">
+                <div class="ticket-header">
+                    <i class="fas fa-ticket-alt"></i>
+                    <span>Your Queue Ticket</span>
+                </div>
+                <div class="ticket-number">
+                    #@ViewBag.ActiveTicket.QueueNumber
+                </div>
+                <div class="ticket-status">
+                    <span class="status-badge status-@ViewBag.ActiveTicket.Status.ToString().ToLower()">
+                        @ViewBag.ActiveTicket.Status
+                    </span>
+                </div>
+                <div class="ticket-info">
+                    <div class="info-row">
+                        <span class="label">Purpose:</span>
+                        <span class="value">@ViewBag.ActiveTicket.Purpose</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Joined at:</span>
+                        <span class="value">@ViewBag.ActiveTicket.CreatedAt.ToString("hh:mm tt")</span>
+                    </div>
+                    @if (ViewBag.MyPosition != null)
+                    {
+                        <div class="info-row">
+                            <span class="label">Your Position:</span>
+                            <span class="value highlight">@ViewBag.MyPosition of @ViewBag.WaitingCount waiting</span>
+                        </div>
+                    }
+                </div>
+                @if (ViewBag.ActiveTicket.Status == QueueStatus.Waiting)
+                {
+                    <form method="post" asp-action="CancelTicket" onsubmit="return confirm('Cancel your queue ticket?')">
+                        <button type="submit" class="btn-cancel">Cancel Ticket</button>
+                    </form>
+                }
+            </div>
+
+            <!-- Current Serving Display -->
+            @if (ViewBag.CurrentlyServingNumber != null)
+            {
+                <div class="serving-alert">
+                    <i class="fas fa-volume-up"></i>
+                    <span>Now Serving: <strong>#@ViewBag.CurrentlyServingNumber</strong></span>
+                    @if (ViewBag.ActiveTicket.QueueNumber == ViewBag.CurrentlyServingNumber)
+                    {
+                        <div class="your-turn">🎉 It's your turn! Please proceed to the counter.</div>
+                    }
+                    else if (ViewBag.MyPosition <= 3)
+                    {
+                        <div class="almost-there">⚠️ You're almost there! Please stay near the area.</div>
+                    }
+                </div>
+            }
+        }
+        else
+        {
+            <!-- No active ticket - Show join form -->
+            <div class="join-card">
+                <h3><i class="fas fa-hand-paper"></i> Join the Queue</h3>
+                <p>Get a queue number to be served at the Registrar & Accounting office.</p>
+                
+                <form method="post" asp-action="Join">
+                    <div class="form-group">
+                        <label for="purpose">Purpose of Visit <span class="text-danger">*</span></label>
+                        <textarea name="purpose" id="purpose" class="form-control" rows="3" 
+                                  placeholder="Example: Claim Transcript of Records, Submit scholarship documents, etc." required></textarea>
+                    </div>
+                    <div class="info-note">
+                        <i class="fas fa-info-circle"></i> One queue ticket per day per student. You will be notified when it's your turn.
+                    </div>
+                    <button type="submit" class="btn-join">
+                        <i class="fas fa-ticket-alt"></i> Join Queue
+                    </button>
+                </form>
+            </div>
+        }
+    </div>
+
+    <!-- Queue History -->
+    @if (((List<QueueTicket>)ViewBag.TicketHistory) != null && ((List<QueueTicket>)ViewBag.TicketHistory).Count > 0)
+    {
+        <div class="history-section">
+            <h3><i class="fas fa-history"></i> Recent Queue History</h3>
+            <div class="table-responsive">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Queue #</th>
+                            <th>Date</th>
+                            <th>Purpose</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var ticket in (List<QueueTicket>)ViewBag.TicketHistory)
+                        {
+                            <tr>
+                                <td><strong>#@ticket.QueueNumber</strong></td
+                                <td>@ticket.TicketDate.ToString("MMM dd, yyyy")</td
+                                <td>@(ticket.Purpose.Length > 50 ? ticket.Purpose.Substring(0, 47) + "..." : ticket.Purpose)</td
+                                <td>
+                                    <span class="status-badge status-@ticket.Status.ToString().ToLower()">
+                                        @ticket.Status
+                                    </span>
+                                </td
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .queue-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    .page-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    .page-header h2 {
+        color: #1A2A6C;
+        margin-bottom: 10px;
+    }
+    .queue-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 12px;
+        padding: 15px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .stat-card.serving {
+        background: linear-gradient(135deg, #1A2A6C, #0F1A4A);
+        color: white;
+    }
+    .stat-card.serving .stat-info p {
+        color: rgba(255,255,255,0.8);
+    }
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        background: #f0f2f5;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .stat-card.serving .stat-icon {
+        background: rgba(255,255,255,0.2);
+    }
+    .stat-icon i {
+        font-size: 1.5rem;
+        color: #1A2A6C;
+    }
+    .stat-card.serving .stat-icon i {
+        color: white;
+    }
+    .stat-info h3 {
+        font-size: 1.5rem;
+        margin: 0;
+    }
+    .stat-info p {
+        margin: 0;
+        font-size: 0.8rem;
+        color: #666;
+    }
+    .ticket-card {
+        background: white;
+        border-radius: 16px;
+        padding: 25px;
+        text-align: center;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+    .ticket-header {
+        font-size: 0.9rem;
+        color: #666;
+        margin-bottom: 10px;
+    }
+    .ticket-number {
+        font-size: 4rem;
+        font-weight: bold;
+        color: #1A2A6C;
+        margin: 10px 0;
+    }
+    .ticket-status {
+        margin-bottom: 20px;
+    }
+    .status-badge {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+    .status-waiting {
+        background: #ffc107;
+        color: #856404;
+    }
+    .status-serving {
+        background: #17a2b8;
+        color: white;
+    }
+    .status-done {
+        background: #28a745;
+        color: white;
+    }
+    .status-cancelled {
+        background: #dc3545;
+        color: white;
+    }
+    .ticket-info {
+        text-align: left;
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 12px;
+        margin: 15px 0;
+    }
+    .info-row {
+        margin-bottom: 8px;
+    }
+    .info-row .label {
+        font-weight: 600;
+        width: 100px;
+        display: inline-block;
+        color: #666;
+    }
+    .info-row .value {
+        color: #333;
+    }
+    .info-row .value.highlight {
+        color: #1A2A6C;
+        font-weight: bold;
+    }
+    .btn-cancel {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        width: 100%;
+    }
+    .join-card {
+        background: white;
+        border-radius: 16px;
+        padding: 25px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    .join-card h3 {
+        color: #1A2A6C;
+        margin-bottom: 10px;
+    }
+    .form-group {
+        margin: 20px 0;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+    }
+    .form-control {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+    }
+    .info-note {
+        background: #e7f3ff;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        margin: 15px 0;
+    }
+    .btn-join {
+        width: 100%;
+        padding: 12px;
+        background: linear-gradient(135deg, #1A2A6C, #0F1A4A);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .serving-alert {
+        background: #d4edda;
+        border-left: 4px solid #28a745;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 15px;
+    }
+    .your-turn {
+        background: #28a745;
+        color: white;
+        padding: 10px;
+        border-radius: 8px;
+        margin-top: 10px;
+        text-align: center;
+        font-weight: bold;
+    }
+    .almost-there {
+        background: #ffc107;
+        color: #856404;
+        padding: 10px;
+        border-radius: 8px;
+        margin-top: 10px;
+        text-align: center;
+    }
+    .history-section {
+        background: white;
+        border-radius: 16px;
+        padding: 20px;
+        margin-top: 30px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .history-section h3 {
+        color: #1A2A6C;
+        margin-bottom: 20px;
+    }
+    .history-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .history-table th, .history-table td {
+        padding: 10px;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+    }
+    .history-table th {
+        background: #f8f9fa;
+    }
+    .alert {
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+    .alert-success {
+        background: #d4edda;
+        color: #155724;
+    }
+    .alert-danger {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    .table-responsive {
+        overflow-x: auto;
+    }
+</style>

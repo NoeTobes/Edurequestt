@@ -1,0 +1,389 @@
+@using EdUCRequest.Models.Enums
+@{
+    ViewData["Title"] = "Appointments Management";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var slots = ViewBag.Slots as List<EdUCRequest.Models.Entities.AppointmentSlot>;
+    var bookings = ViewBag.Bookings as List<EdUCRequest.Models.Entities.AppointmentBooking>;
+}
+
+<div class="appointments-container">
+    <div class="page-header">
+        <h1><i class="fas fa-calendar-check"></i> Appointments Management</h1>
+        <p>Manage appointment slots and student bookings</p>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <!-- Create Slot Form - Matching Your UI Design -->
+    <div class="form-card">
+        <h3><i class="fas fa-plus-circle"></i> Create Appointment Slot</h3>
+        
+        <form method="post" action="/Admin/Appointments/CreateSlot">
+            @Html.AntiForgeryToken()
+            
+            <!-- Date Field -->
+            <div class="form-group">
+                <label for="slotDate">Date</label>
+                <input type="date" id="slotDate" name="slotDate" class="form-control" 
+                       required min="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                <small class="form-text">Select the date for this appointment slot</small>
+            </div>
+
+            <!-- Time Fields Row -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="startTime">Start Time</label>
+                    <input type="time" id="startTime" name="startTime" class="form-control" required />
+                    <small class="form-text">e.g., 09:00 AM</small>
+                </div>
+                <div class="form-group">
+                    <label for="endTime">End Time</label>
+                    <input type="time" id="endTime" name="endTime" class="form-control" required />
+                    <small class="form-text">e.g., 10:00 AM</small>
+                </div>
+            </div>
+
+            <!-- Max Capacity Field -->
+            <div class="form-group">
+                <label for="maxCapacity">Max Capacity</label>
+                <input type="number" id="maxCapacity" name="maxCapacity" class="form-control" 
+                       min="1" max="20" value="5" required />
+                <small class="form-text">Maximum number of students per slot</small>
+            </div>
+
+            <!-- Notes Field -->
+            <div class="form-group">
+                <label for="notes">Notes (optional)</label>
+                <input type="text" id="notes" name="notes" class="form-control" 
+                       placeholder="e.g., For TOR requests only" />
+                <small class="form-text">Additional information for students</small>
+            </div>
+
+            <button type="submit" class="btn-create">
+                <i class="fas fa-plus-circle"></i> Create Slot
+            </button>
+        </form>
+    </div>
+
+    <!-- Slots List -->
+    <div class="slots-section">
+        <h3><i class="fas fa-list"></i> Appointment Slots</h3>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Capacity</th>
+                        <th>Booked</th>
+                        <th>Available</th>
+                        <th>Notes</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (slots != null && slots.Any())
+                    {
+                        foreach (var slot in slots)
+                        {
+                            var available = slot.MaxCapacity - slot.BookedCount;
+                            var isPast = slot.SlotDate < DateTime.UtcNow.Date;
+                            <tr class="@(isPast ? "past-slot" : "")">
+                                <td class="date-cell">@slot.SlotDate.ToString("MMM dd, yyyy")</td>
+                                <td class="time-cell">@slot.StartTime.ToString(@"hh\:mm") - @slot.EndTime.ToString(@"hh\:mm")</td>
+                                <td>@slot.MaxCapacity</td>
+                                <td>@slot.BookedCount</td>
+                                <td class="@(available > 0 ? "available" : "full")">@available</td>
+                                <td class="notes-cell">@(slot.Notes ?? "—")</td>
+                                <td>
+                                    @if (!isPast)
+                                    {
+                                        <form method="post" action="/Admin/Appointments/DeleteSlot" onsubmit="return confirm('Delete this slot?')">
+                                            <input type="hidden" name="id" value="@slot.Id" />
+                                            <button type="submit" class="btn-delete" title="Delete Slot">
+                                                <i class="fas fa-trash"></i> Delete
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Past</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="7" class="text-center">No slots created yet.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Bookings List -->
+    <div class="bookings-section">
+        <h3><i class="fas fa-users"></i> Student Bookings</h3>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Student ID</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Purpose</th>
+                        <th>Status</th>
+                        <th>Booked On</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (bookings != null && bookings.Any())
+                    {
+                        foreach (var booking in bookings)
+                        {
+                            <tr>
+                                <td>@booking.User?.FullName</td>
+                                <td>@booking.User?.StudentId</td>
+                                <td class="date-cell">@booking.Slot?.SlotDate.ToString("MMM dd, yyyy")</td>
+                                <td class="time-cell">@booking.Slot?.StartTime.ToString(@"hh\:mm") - @booking.Slot?.EndTime.ToString(@"hh\:mm")</td>
+                                <td class="purpose-cell">@booking.Purpose</td>
+                                <td>
+                                    <span class="status-badge status-@booking.Status.ToString().ToLower()">
+                                        @booking.Status
+                                    </span>
+                                </td>
+                                <td>@booking.BookedAt.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    <button type="button" class="btn-update" data-bs-toggle="modal" data-bs-target="#updateModal"
+                                            data-id="@booking.Id"
+                                            data-status="@booking.Status"
+                                            data-notes="@booking.Notes"
+                                            data-student="@booking.User?.FullName">
+                                        <i class="fas fa-edit"></i> Update
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="8" class="text-center">No bookings yet.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Update Booking Modal -->
+<div class="modal fade" id="updateModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="/Admin/Appointments/UpdateBooking">
+                <div class="modal-header">
+                    <h5 class="modal-title">Update Booking</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="bookingId" />
+                    <div class="form-group">
+                        <label>Student</label>
+                        <input type="text" id="studentName" class="form-control" disabled />
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select name="status" id="bookingStatus" class="form-control">
+                            <option value="Pending">Pending</option>
+                            <option value="Confirmed">Confirmed</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Notes for Student</label>
+                        <textarea name="notes" id="bookingNotes" class="form-control" rows="3" 
+                                  placeholder="Add notes about this booking..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .appointments-container { max-width: 1400px; margin: 0 auto; }
+    .page-header { margin-bottom: 25px; }
+    .page-header h1 { color: #1A2A6C; }
+    
+    .form-card {
+        background: white;
+        border-radius: 16px;
+        padding: 30px;
+        margin-bottom: 30px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .form-card h3 {
+        color: #1A2A6C;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #eee;
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #333;
+    }
+    .form-control {
+        width: 100%;
+        padding: 10px 15px;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        font-size: 14px;
+        transition: all 0.3s;
+    }
+    .form-control:focus {
+        outline: none;
+        border-color: #1A2A6C;
+        box-shadow: 0 0 0 3px rgba(26,42,108,0.1);
+    }
+    .form-text {
+        display: block;
+        margin-top: 5px;
+        font-size: 12px;
+        color: #999;
+    }
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    .btn-create {
+        background: linear-gradient(135deg, #1A2A6C, #0F1A4A);
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        width: 100%;
+    }
+    .btn-create:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(26,42,108,0.3);
+    }
+    
+    .slots-section, .bookings-section {
+        background: white;
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .slots-section h3, .bookings-section h3 {
+        color: #1A2A6C;
+        margin-bottom: 20px;
+    }
+    
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .data-table th, .data-table td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+    }
+    .data-table th {
+        background: #f8f9fa;
+        font-weight: 600;
+        color: #333;
+    }
+    .data-table tr:hover {
+        background: #f8f9fa;
+    }
+    .date-cell { font-weight: 500; }
+    .time-cell { font-family: monospace; font-size: 13px; }
+    .purpose-cell { max-width: 200px; word-break: break-word; }
+    .notes-cell { max-width: 150px; word-break: break-word; color: #666; }
+    .available { color: #28a745; font-weight: 600; }
+    .full { color: #dc3545; font-weight: 600; }
+    .past-slot, .past-slot .available, .past-slot .full { color: #999; background: #f8f9fa; }
+    
+    .status-badge {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 500;
+        display: inline-block;
+    }
+    .status-pending { background: #ffc107; color: #856404; }
+    .status-confirmed { background: #28a745; color: white; }
+    .status-completed { background: #17a2b8; color: white; }
+    .status-cancelled { background: #dc3545; color: white; }
+    
+    .btn-delete {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 12px;
+    }
+    .btn-delete:hover { background: #c82333; }
+    
+    .btn-update {
+        background: #1A2A6C;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 12px;
+    }
+    .btn-update:hover { background: #0F1A4A; }
+    
+    .btn-primary { background: #1A2A6C; color: white; border: none; padding: 8px 20px; border-radius: 8px; cursor: pointer; }
+    .btn-secondary { background: #6c757d; color: white; border: none; padding: 8px 20px; border-radius: 8px; cursor: pointer; }
+    
+    .alert-success { background: #d4edda; color: #155724; padding: 12px; border-radius: 8px; margin-bottom: 20px; }
+    .alert-danger { background: #f8d7da; color: #721c24; padding: 12px; border-radius: 8px; margin-bottom: 20px; }
+    .text-center { text-align: center; }
+    .text-muted { color: #999; }
+    
+    @@media (max-width: 768px) { 
+        .form-row { grid-template-columns: 1fr; }
+        .table-responsive { overflow-x: auto; }
+    }
+</style>
+
+<script>
+    var updateModal = document.getElementById('updateModal');
+    updateModal.addEventListener('show.bs.modal', function(event) {
+        var button = event.relatedTarget;
+        document.getElementById('bookingId').value = button.getAttribute('data-id');
+        document.getElementById('bookingStatus').value = button.getAttribute('data-status');
+        document.getElementById('bookingNotes').value = button.getAttribute('data-notes') || '';
+        document.getElementById('studentName').value = button.getAttribute('data-student') || '';
+    });
+</script>

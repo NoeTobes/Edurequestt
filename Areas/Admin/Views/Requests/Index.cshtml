@@ -1,0 +1,401 @@
+@using EdUCRequest.Models.Enums
+@model IEnumerable<EdUCRequest.Models.Entities.DocumentRequest>
+@{
+    ViewData["Title"] = "Document Requests";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="requests-container">
+    <div class="page-header">
+        <h1><i class="fas fa-file-alt"></i> Document Requests</h1>
+        <p>Manage and process student document requests</p>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Student</th>
+                    <th>Document</th>
+                    <th>Quantity</th>
+                    <th>Amount</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Any())
+                {
+                    foreach (var req in Model)
+                    {
+                        <tr class="request-row">
+                            <td class="reference-cell">
+                                <strong>@req.ReferenceNumber</strong>
+                            </td>
+                            <td class="student-cell">
+                                <div class="student-name">@req.User?.FullName</div>
+                                <div class="student-id">@req.User?.StudentId</div>
+                            </td>
+                            <td class="document-cell">@req.DocumentType</td>
+                            <td class="quantity-cell">@req.Quantity</td>
+                            <td class="amount-cell">₱@req.TotalAmount.ToString("N2")</td>
+                            <td class="payment-cell">
+                                @if (req.PaymentStatus == PaymentStatus.Paid)
+                                {
+                                    <span class="status-badge status-paid">Paid</span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge status-unpaid">Unpaid</span>
+                                }
+                            </td>
+                            <td class="request-status-cell">
+                                <form method="post" action="/Admin/Requests/UpdateStatus" class="status-form">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@req.Id" />
+                                    <select name="status" class="status-select" onchange="this.form.submit()">
+                                        <option value="Pending" selected="@(req.Status == RequestStatus.Pending)">Pending</option>
+                                        <option value="Approved" selected="@(req.Status == RequestStatus.Approved)">Approved</option>
+                                        <option value="Processing" selected="@(req.Status == RequestStatus.Processing)">Processing</option>
+                                        <option value="Completed" selected="@(req.Status == RequestStatus.Completed)">Completed</option>
+                                        <option value="Cancelled" selected="@(req.Status == RequestStatus.Cancelled)">Cancelled</option>
+                                    </select>
+                                </form>
+                            </td>
+                            <td class="date-cell">@req.RequestDate.ToString("MMM dd, yyyy")</td>
+                            <td class="actions-cell">
+                                <button type="button" class="btn-view" data-bs-toggle="modal" data-bs-target="#detailsModal"
+                                        data-reference="@req.ReferenceNumber"
+                                        data-student="@req.User?.FullName"
+                                        data-studentid="@req.User?.StudentId"
+                                        data-document="@req.DocumentType"
+                                        data-quantity="@req.Quantity"
+                                        data-amount="@req.TotalAmount.ToString("N2")"
+                                        data-payment="@req.PaymentStatus"
+                                        data-status="@req.Status"
+                                        data-purpose="@req.Purpose"
+                                        data-notes="@req.AdminNotes">
+                                    <i class="fas fa-eye"></i> View
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="9" class="text-center">No document requests found.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Details Modal -->
+<div class="modal fade" id="detailsModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-file-alt"></i> Request Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <label>Reference Number</label>
+                        <span id="detailReference" class="detail-value"></span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Student Name</label>
+                        <span id="detailStudent" class="detail-value"></span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Student ID</label>
+                        <span id="detailStudentId" class="detail-value"></span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Document Type</label>
+                        <span id="detailDocument" class="detail-value"></span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Quantity</label>
+                        <span id="detailQuantity" class="detail-value"></span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Total Amount</label>
+                        <span id="detailAmount" class="detail-value amount"></span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Payment Status</label>
+                        <span id="detailPayment" class="detail-value"></span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Request Status</label>
+                        <span id="detailStatus" class="detail-value"></span>
+                    </div>
+                    <div class="detail-item full-width">
+                        <label>Purpose</label>
+                        <span id="detailPurpose" class="detail-value purpose-text"></span>
+                    </div>
+                    <div class="detail-item full-width">
+                        <label>Admin Notes</label>
+                        <span id="detailNotes" class="detail-value notes-text"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .requests-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    .page-header {
+        margin-bottom: 25px;
+    }
+    .page-header h1 {
+        color: #1A2A6C;
+        margin-bottom: 8px;
+    }
+    .page-header p {
+        color: #666;
+    }
+    
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .data-table th {
+        background: #1A2A6C;
+        color: white;
+        padding: 14px 12px;
+        font-weight: 600;
+        font-size: 13px;
+    }
+    .data-table td {
+        padding: 16px 12px;
+        border-bottom: 1px solid #eee;
+        vertical-align: top;
+    }
+    .data-table tr:hover {
+        background: #f8f9fa;
+    }
+    
+    .reference-cell strong {
+        color: #1A2A6C;
+        font-size: 13px;
+    }
+    .student-name {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 4px;
+    }
+    .student-id {
+        font-size: 12px;
+        color: #999;
+    }
+    .document-cell {
+        font-weight: 500;
+    }
+    .quantity-cell {
+        text-align: center;
+    }
+    .amount-cell {
+        font-weight: 600;
+        color: #28a745;
+    }
+    
+    .status-badge {
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        display: inline-block;
+    }
+    .status-paid {
+        background: #28a745;
+        color: white;
+    }
+    .status-unpaid {
+        background: #dc3545;
+        color: white;
+    }
+    
+    .status-select {
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        background: white;
+        font-size: 12px;
+        cursor: pointer;
+    }
+    .status-select:focus {
+        outline: none;
+        border-color: #1A2A6C;
+    }
+    
+    .date-cell {
+        font-size: 13px;
+        color: #666;
+    }
+    
+    .btn-view {
+        background: #1A2A6C;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 12px;
+        transition: all 0.3s;
+    }
+    .btn-view:hover {
+        background: #0F1A4A;
+        transform: translateY(-1px);
+    }
+    
+    .alert-success {
+        background: #d4edda;
+        color: #155724;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+    .alert-danger {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+    .text-center {
+        text-align: center;
+        padding: 40px !important;
+        color: #999;
+    }
+    
+    /* Modal Styles */
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+    .detail-item {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .detail-item.full-width {
+        grid-column: span 2;
+    }
+    .detail-item label {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #999;
+    }
+    .detail-value {
+        font-size: 14px;
+        color: #333;
+        font-weight: 500;
+    }
+    .detail-value.amount {
+        color: #28a745;
+        font-size: 16px;
+    }
+    .purpose-text, .notes-text {
+        background: #f8f9fa;
+        padding: 10px;
+        border-radius: 8px;
+        word-break: break-word;
+        white-space: pre-wrap;
+    }
+    
+    .modal-content {
+        border-radius: 16px;
+        border: none;
+    }
+    .modal-header {
+        background: linear-gradient(135deg, #1A2A6C, #0F1A4A);
+        color: white;
+        border-radius: 16px 16px 0 0;
+    }
+    .modal-header .btn-close {
+        filter: brightness(0) invert(1);
+    }
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+    .btn-secondary:hover {
+        background: #5a6268;
+    }
+    
+    @@media (max-width: 768px) {
+        .data-table th, .data-table td {
+            padding: 10px 8px;
+            font-size: 12px;
+        }
+        .details-grid {
+            grid-template-columns: 1fr;
+        }
+        .detail-item.full-width {
+            grid-column: span 1;
+        }
+    }
+</style>
+
+<script>
+    var detailsModal = document.getElementById('detailsModal');
+    detailsModal.addEventListener('show.bs.modal', function(event) {
+        var button = event.relatedTarget;
+        
+        document.getElementById('detailReference').textContent = button.getAttribute('data-reference');
+        document.getElementById('detailStudent').textContent = button.getAttribute('data-student');
+        document.getElementById('detailStudentId').textContent = button.getAttribute('data-studentid');
+        document.getElementById('detailDocument').textContent = button.getAttribute('data-document');
+        document.getElementById('detailQuantity').textContent = button.getAttribute('data-quantity');
+        document.getElementById('detailAmount').textContent = '₱' + button.getAttribute('data-amount');
+        
+        var paymentStatus = button.getAttribute('data-payment');
+        var paymentSpan = document.getElementById('detailPayment');
+        paymentSpan.innerHTML = paymentStatus === 'Paid' ? '<span class="status-badge status-paid">Paid</span>' : '<span class="status-badge status-unpaid">Unpaid</span>';
+        
+        var requestStatus = button.getAttribute('data-status');
+        var statusSpan = document.getElementById('detailStatus');
+        var statusClass = requestStatus === 'Pending' ? 'status-pending' : 
+                         requestStatus === 'Approved' ? 'status-paid' : 
+                         requestStatus === 'Completed' ? 'status-paid' : 'status-unpaid';
+        statusSpan.innerHTML = '<span class="status-badge ' + statusClass + '">' + requestStatus + '</span>';
+        
+        document.getElementById('detailPurpose').textContent = button.getAttribute('data-purpose') || 'N/A';
+        document.getElementById('detailNotes').textContent = button.getAttribute('data-notes') || 'No notes added yet.';
+    });
+</script>

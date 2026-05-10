@@ -1,0 +1,115 @@
+@{
+    ViewData["Title"] = "Request Document";
+}
+
+<div class="request-card">
+    <div class="card-header-custom">
+        <h3><i class="fas fa-file-alt"></i> Request Document</h3>
+        <p>Fill out the form below to request your document</p>
+    </div>
+
+    <form method="post" class="request-form">
+        <div class="form-group">
+            <label for="documentType"><i class="fas fa-file"></i> Document Type</label>
+            <select name="documentType" id="documentType" class="form-control" required>
+                <option value="">Select Document Type</option>
+                <option value="Transcript of Records">Transcript of Records - ₱150.00</option>
+                <option value="Certificate of Enrollment">Certificate of Enrollment - ₱50.00</option>
+                <option value="Certificate of Good Moral">Certificate of Good Moral - ₱50.00</option>
+                <option value="Diploma">Diploma - ₱200.00</option>
+                <option value="Honorable Dismissal">Honorable Dismissal - ₱100.00</option>
+                <option value="Certificate of Grades">Certificate of Grades - ₱50.00</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="quantity"><i class="fas fa-sort-numeric-up"></i> Quantity</label>
+            <input type="number" name="quantity" id="quantity" class="form-control" min="1" max="10" value="1" required>
+        </div>
+
+        <div class="form-group">
+            <label for="purpose"><i class="fas fa-comment"></i> Purpose</label>
+            <textarea name="purpose" id="purpose" class="form-control" rows="3" placeholder="Why do you need this document? (e.g., Job application, Transfer, etc.)"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="paymentMethod"><i class="fas fa-credit-card"></i> Payment Method</label>
+            <select name="paymentMethod" id="paymentMethod" class="form-control" required>
+                <option value="">Select Payment Method</option>
+                <option value="GCash">GCash</option>
+                <option value="PayMaya">PayMaya</option>
+                <option value="Bank Transfer (BPI)">Bank Transfer (BPI)</option>
+                <option value="Bank Transfer (Metrobank)">Bank Transfer (Metrobank)</option>
+                <option value="Over-the-Counter (Cash)">Over-the-Counter (Cash)</option>
+                <option value="UC Payment Center">UC Payment Center</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn-submit">
+            <i class="fas fa-paper-plane"></i> Submit Request
+        </button>
+    </form>
+</div>
+
+<style>
+    .request-card {
+        background: white;
+        border-radius: 16px;
+        max-width: 600px;
+        margin: 0 auto;
+        overflow: hidden;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+    .card-header-custom {
+        background: linear-gradient(135deg, #1A2A6C, #0F1A4A);
+        padding: 25px;
+        color: white;
+        text-align: center;
+    }
+    .card-header-custom h3 {
+        margin-bottom: 10px;
+    }
+    .request-form {
+        padding: 30px;
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #333;
+    }
+    .form-group label i {
+        margin-right: 8px;
+        color: #1A2A6C;
+    }
+    .form-control {
+        width: 100%;
+        padding: 10px 15px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+    .form-control:focus {
+        outline: none;
+        border-color: #1A2A6C;
+        box-shadow: 0 0 0 2px rgba(26,42,108,0.1);
+    }
+    .btn-submit {
+        width: 100%;
+        padding: 12px;
+        background: linear-gradient(135deg, #1A2A6C, #0F1A4A);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.3s;
+    }
+    .btn-submit:hover {
+        transform: translateY(-2px);
+    }
+</style>

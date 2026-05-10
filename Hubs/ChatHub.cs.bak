@@ -1,0 +1,92 @@
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.EntityFrameworkCore;
+using EdUCRequest.Data;
+using EdUCRequest.Models.Entities;
+using EdUCRequest.Services;
+using EdUCRequest.Models.Enums;
+
+namespace EdUCRequest.Hubs
+{
+    public class ChatHub : Hub
+    {
+        private readonly ApplicationDbContext _context;
+        private readonly IAuthService _authService;
+
+        public ChatHub(ApplicationDbContext context, IAuthService authService)
+        {
+            _context = context;
+            _authService = authService;
+        }
+
+        public async Task SendMessage(string message, int? conversationId = null)
+        {
+            var currentUser = _authService.GetCurrentUser();
+            if (currentUser == null) return;
+
+            var isAdmin = _authService.IsAdmin();
+            int convId;
+
+            if (!isAdmin)
+            {
+                var conversation = await _context.ChatConversations.FirstOrDefaultAsync(c => c.UserId == currentUser.Id);
+                if (conversation == null)
+                {
+                    conversation = new ChatConversation { UserId = currentUser.Id, LastMessageAt = DateTime.UtcNow };
+                    _context.ChatConversations.Add(conversation);
+                    await _context.SaveChangesAsync();
+                }
+                convId = conversation.Id;
+                conversation.AdminUnread++;
+                await _context.SaveChangesAsync();
+            }
+            else
+            {
+                convId = conversationId ?? 0;
+                var conversation = await _context.ChatConversations.FindAsync(convId);
+                if (conversation != null)
+                {
+                    conversation.StudentUnread++;
+                    await _context.SaveChangesAsync();
+                }
+            }
+
+            var chatMessage = new ChatMessage
+            {
+                ConversationId = convId,
+                SenderId = currentUser.Id,
+                SenderRole = isAdmin ? SenderRole.Admin : SenderRole.Student,
+                Message = System.Net.WebUtility.HtmlEncode(message),
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _context.ChatMessages.Add(chatMessage);
+            var conv = await _context.ChatConversations.FindAsync(convId);
+            if (conv != null) conv.LastMessageAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+
+            await Clients.Group($"conversation_{convId}").SendAsync("ReceiveMessage", new
+            {
+                id = chatMessage.Id,
+                senderRole = chatMessage.SenderRole.ToString(),
+                message = chatMessage.Message,
+                createdAt = chatMessage.CreatedAt,
+                fullName = currentUser.FullName
+            });
+        }
+
+        public async Task JoinConversation(int conversationId)
+        {
+            await Groups.AddToGroupAsync(Context.ConnectionId, $"conversation_{conversationId}");
+            var currentUser = _authService.GetCurrentUser();
+            var isAdmin = _authService.IsAdmin();
+
+            var conversation = await _context.ChatConversations.FindAsync(conversationId);
+            if (conversation != null)
+            {
+                if (isAdmin) conversation.AdminUnread = 0;
+                else conversation.StudentUnread = 0;
+                await _context.SaveChangesAsync();
+            }
+        }
+    }
+}
